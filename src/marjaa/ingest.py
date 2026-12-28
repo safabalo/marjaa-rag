@@ -1,6 +1,10 @@
 import json
 import re
 
+from langchain_core.documents import Document
+from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf import PdfReader
 
 from marjaa import config
@@ -40,12 +44,59 @@ def split_articles(pages: list[str]) -> list[dict]:
     return articles
 
 
-# Temporary: we replace this block in part B
-if __name__ == "__main__":
+def make_chunks(source: dict, articles: list[dict]) -> list[Document]:
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP
+    )
+    chunks = []
+    for art in articles:
+        for part, text in enumerate(splitter.split_text(art["text"])):
+            chunks.append(
+                Document(
+                    id=f"{source['id']}-{art['article']}-{part}",
+                    page_content=f"{source['title']}, article {art['article']}\n{text}",
+                    metadata={
+                        "document": source["id"],
+                        "title": source["title"],
+                        "article": art["article"],
+                        "page": art["page"],
+                        "url": source["url"],
+                    },
+                )
+            )
+    return chunks
+
+
+def get_embeddings() -> HuggingFaceEmbeddings:
+    return HuggingFaceEmbeddings(
+        model_name=config.EMBEDDING_MODEL,
+        encode_kwargs={"prompt": "passage: ", "normalize_embeddings": True},
+        query_encode_kwargs={"prompt": "query: ", "normalize_embeddings": True},
+    )
+
+
+def load_chunks() -> list[Document]:
+    chunks = []
     for source in json.loads(config.SOURCES_FILE.read_text(encoding="utf-8")):
         reader = PdfReader(config.RAW_DIR / source["file"])
         pages = [page.extract_text() for page in reader.pages]
         articles = split_articles(pages)
-        print(source["id"], ":", len(pages), "pages,", len(articles), "articles")
-        for art in articles[:3]:
-            print("  article", art["article"], "page", art["page"], ":", art["text"][:80])
+        numbers = [a["article"] for a in articles]
+        missing = sorted(set(range(1, max(numbers, default=0) + 1)) - set(numbers))
+        print(f"{source['id']} : {len(articles)} articles, manquants : {missing or 'aucun'}")
+        chunks += make_chunks(source, articles)
+    return chunks
+
+
+def main() -> None:
+    chunks = load_chunks()
+    print(f"Calcul des embeddings pour {len(chunks)} chunks...")
+    store = InMemoryVectorStore(get_embeddings())
+    store.add_documents(chunks)
+    config.INDEX_FILE.parent.mkdir(parents=True, exist_ok=True)
+    store.dump(str(config.INDEX_FILE))
+    print(f"Index enregistré : {config.INDEX_FILE}")
+
+
+if __name__ == "__main__":
+    main()
