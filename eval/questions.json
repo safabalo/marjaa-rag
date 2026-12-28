@@ -1,0 +1,12 @@
+[
+  {"question": "Quel est le montant minimum des apports pour constituer un FCP ?", "expected_answer": "Un million de dirhams.", "expected_sources": [{"document": "decret-2-25-1062", "article": 2}], "answerable": true},
+  {"question": "Quel est le capital minimum d'une SICAV à sa constitution ?", "expected_answer": "Cinq millions de dirhams.", "expected_sources": [{"document": "decret-2-25-1062", "article": 3}], "answerable": true},
+  {"question": "Comment sont approuvées les règles comptables des OPCVM ?", "expected_answer": "Par arrêté de l'autorité gouvernementale chargée des finances, après avis du Conseil national de la comptabilité.", "expected_sources": [{"document": "decret-2-25-1062", "article": 4}], "answerable": true},
+  {"question": "Quelles sont les deux catégories d'établissements de crédit ?", "expected_answer": "Les banques et les sociétés de financement.", "expected_sources": [{"document": "loi-103-12", "article": 10}], "answerable": true},
+  {"question": "Qui peut recevoir du public des dépôts à vue ou d'un terme de deux ans au plus ?", "expected_answer": "Seules les banques.", "expected_sources": [{"document": "loi-103-12", "article": 12}], "answerable": true},
+  {"question": "Sous quelle forme juridique un établissement de crédit ayant son siège au Maroc peut-il être constitué ?", "expected_answer": "Société anonyme à capital fixe ou coopérative à capital variable.", "expected_sources": [{"document": "loi-103-12", "article": 35}], "answerable": true},
+  {"question": "Faut-il un nouvel agrément quand deux établissements de crédit fusionnent ?", "expected_answer": "Oui, un nouvel agrément est nécessaire.", "expected_sources": [{"document": "loi-103-12", "article": 42}], "answerable": true},
+  {"question": "Quel est le salaire du wali de Bank Al-Maghrib ?", "expected_answer": "Information insuffisante", "expected_sources": [], "answerable": false},
+  {"question": "Quel est le taux directeur actuel de Bank Al-Maghrib ?", "expected_answer": "Information insuffisante", "expected_sources": [], "answerable": false},
+  {"question": "Quel est le capital minimum d'une société de gestion au Luxembourg ?", "expected_answer": "Information insuffisante", "expected_sources": [], "answerable": false}
+]
